@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yunus Emre Karaoğlan | Biyomedikal Mühendisi</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        biocyan: {
+                            400: '#22d3ee',
+                            500: '#06b6d4',
+                            600: '#0891b2',
+                        },
+                        bioemerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                        },
+                        slatebg: {
+                            950: '#040914',
+                            900: '#0b1324',
+                            800: '#131f38',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Özel Kaydırma Çubuğu ve Cam Efektleri */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #040914;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .grid-bg {
+            background-size: 36px 36px;
+            background-image: 
+                linear-gradient(to right, rgba(6, 182, 212, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.06) 1px, transparent 1px);
+        }
+
+        .dark .grid-bg {
+            background-image: 
+                linear-gradient(to right, rgba(6, 182, 212, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slatebg-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-biocyan-500 selection:text-white overflow-x-hidden">
+
+    <!-- Tüm Web Sitesi Arka Planında Yukarıdan Aşağıya Akan Küçük Biyomedikal Sinyaller (EKG, EEG, PPG) -->
+    <canvas id="bgVerticalSignalsCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-65 dark:opacity-80"></canvas>
+
+    <!-- Bildirim (Toast) Kutusu -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Yandan Açılan Menü Arka Plan Karartması (Mobil & Tablet Overlay) -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity duration-300"></div>
+
+    <!-- SOL YANDAN AÇILAN MENÜ (SIDEBAR NAVIGATION DRAWER) -->
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 w-72 z-50 bg-white/95 dark:bg-slatebg-900/95 border-r border-slate-200/90 dark:border-slate-800/90 glass-card transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out flex flex-col justify-between">
+        <div>
+            <!-- Yan Menü Üst Marka Alanı -->
+            <div class="h-16 md:h-20 px-6 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800/80">
+                <a href="#ben-kimim" onclick="handleNavClick()" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-biocyan-500 to-bioemerald-500 flex items-center justify-center text-white shadow-lg shadow-biocyan-500/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-base tracking-tight block leading-none">Yunus Emre</span>
+                        <span class="text-[11px] font-mono text-biocyan-600 dark:text-biocyan-400 font-semibold">KARAOĞLAN // BME</span>
+                    </div>
+                </a>
+                <button onclick="toggleSidebar(false)" aria-label="Menüyü Kapat" class="lg:hidden p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Yan Menü Bağlantıları -->
+            <div class="px-4 py-6 space-y-1.5">
+                <div class="px-3 pb-2 text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold">
+                    Navigasyon
+                </div>
+                <a href="#ben-kimim" onclick="handleNavClick()" data-nav="ben-kimim" class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-biocyan-600 dark:hover:text-biocyan-400 transition">
+                    <i class="fa-solid fa-id-badge w-5 text-center text-biocyan-500"></i>
+                    <span>1. Ben Kimim?</span>
+                </a>
+                <a href="#ozet" onclick="handleNavClick()" data-nav="ozet" class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-biocyan-600 dark:hover:text-biocyan-400 transition">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-bioemerald-500"></i>
+                    <span>2. Özet</span>
+                </a>
+                <a href="#calisma-alanlari" onclick="handleNavClick()" data-nav="calisma-alanlari" class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-biocyan-600 dark:hover:text-biocyan-400 transition">
+                    <i class="fa-solid fa-microscope w-5 text-center text-indigo-500"></i>
+                    <span>3. Çalışma Alanları</span>
+                </a>
+                <a href="#deneyimlerim" onclick="handleNavClick()" data-nav="deneyimlerim" class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-biocyan-600 dark:hover:text-biocyan-400 transition">
+                    <i class="fa-solid fa-briefcase-medical w-5 text-center text-amber-500"></i>
+                    <span>4. Çalıştığım Yerler</span>
+                </a>
+                <a href="#hakkimda" onclick="handleNavClick()" data-nav="hakkimda" class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-biocyan-600 dark:hover:text-biocyan-400 transition">
+                    <i class="fa-solid fa-folder-open w-5 text-center text-teal-500"></i>
+                    <span>5. Hakkımda & Projeler</span>
+                </a>
+                <a href="#iletisim" onclick="handleNavClick()" data-nav="iletisim" class="sidebar-link flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-biocyan-600 dark:hover:text-biocyan-400 transition">
+                    <i class="fa-solid fa-paper-plane w-5 text-center text-rose-500"></i>
+                    <span>6. İletişim</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Yan Menü Alt Durum Kartı -->
+        <div class="p-4 m-4 rounded-2xl bg-slate-100/80 dark:bg-slatebg-950/80 border border-slate-200/80 dark:border-slate-800 space-y-3">
+            <div class="flex items-center gap-2 text-xs font-mono text-bioemerald-600 dark:text-bioemerald-400 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-bioemerald-500 animate-ping"></span>
+                <span>TÜBİTAK 2209-A YÜRÜTÜCÜSÜ</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                Erciyes Üni. Biyomedikal Müh. (4. Sınıf) & Kayseri Üni. Mekatronik (1. Sınıf)
+            </p>
+            <button onclick="copyToClipboard('yunusemrekaraoglan286@gmail.com', 'E-posta adresi panoya kopyalandı!')" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slatebg-900 border border-slate-200 dark:border-slate-800 hover:border-biocyan-500 text-xs font-mono font-medium flex items-center justify-center gap-2 transition">
+                <i class="fa-regular fa-copy text-biocyan-500"></i>
+                <span>E-postayı Kopyala</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ÜST SABİT TEMİZ BAR -->
+    <header class="fixed top-0 inset-x-0 lg:left-72 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slatebg-950/80 glass-card transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
+            <!-- Sol: Yandan Menü Açma Butonu & İsim -->
+            <div class="flex items-center gap-3">
+                <button id="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Menüyü Aç/Kapat" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slatebg-900/80 text-slate-700 dark:text-slate-200 hover:border-biocyan-500 transition flex items-center gap-2">
+                    <i class="fa-solid fa-bars-staggered text-base text-biocyan-600 dark:text-biocyan-400"></i>
+                    <span class="text-xs font-mono font-semibold hidden sm:inline">MENÜ</span>
+                </button>
+                <div class="lg:hidden">
+                    <span class="font-bold text-sm sm:text-base block leading-none">Yunus Emre Karaoğlan</span>
+                    <span class="text-[11px] font-mono text-biocyan-600 dark:text-biocyan-400">Biyomedikal Mühendisi</span>
+                </div>
+                <div class="hidden lg:flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+                    <i class="fa-solid fa-location-dot text-biocyan-500"></i>
+                    <span>Kayseri, Türkiye</span>
+                    <span class="mx-1">•</span>
+                    <span class="text-bioemerald-600 dark:text-bioemerald-400 font-semibold">Klinik Mühendislik & Ar-Ge</span>
+                </div>
+            </div>
+
+            <!-- Sağ: Tema Değiştirme & Hızlı İletişim -->
+            <div class="flex items-center gap-2.5">
+                <button id="theme-toggle" aria-label="Tema Değiştir" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slatebg-900/70 text-slate-700 dark:text-slate-300 hover:border-biocyan-500 transition">
+                    <i id="theme-icon" class="fa-solid fa-sun text-amber-400 dark:inline hidden"></i>
+                    <i id="theme-icon-dark" class="fa-solid fa-moon text-slate-700 dark:hidden inline"></i>
+                </button>
+                <a href="#iletisim" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-biocyan-600 to-bioemerald-600 hover:from-biocyan-500 hover:to-bioemerald-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-biocyan-500/20 transition">
+                    <i class="fa-regular fa-paper-plane text-xs"></i>
+                    <span>İletişim</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK ALANI (Masaüstünde sol yan menü boşluğu bırakır) -->
+    <main id="main-content" class="lg:pl-72 transition-all duration-300">
+
+        <!-- 1. BEN KİMİM? (GİRİŞ / HERO BÖLÜMÜ - FERAH EDİTORYAL DÜZEN) -->
+        <section id="ben-kimim" class="relative z-10 pt-28 pb-20 md:pt-36 md:pb-28 grid-bg overflow-hidden">
+            <div class="absolute top-20 left-1/4 w-72 h-72 bg-biocyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-10 right-1/4 w-80 h-80 bg-bioemerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="space-y-7">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-biocyan-500/10 border border-biocyan-500/30 text-biocyan-700 dark:text-biocyan-300 text-xs font-mono font-semibold">
+                        <i class="fa-solid fa-id-badge"></i>
+                        <span>BEN KİMİM? // GİRİŞ</span>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
+                            Merhaba, Ben <br>
+                            <span class="bg-gradient-to-r from-biocyan-500 via-teal-400 to-bioemerald-500 bg-clip-text text-transparent">
+                                Yunus Emre Karaoğlan
+                            </span>
+                        </h1>
+                        <p class="text-base sm:text-xl font-semibold text-slate-700 dark:text-slate-200">
+                            Biyomedikal Mühendisliği Öğrencisi | Klinik Mühendislik & Yapay Zeka Geliştiricisi
+                        </p>
+                    </div>
+
+                    <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-3xl">
+                        İnsan sağlığına doğrudan dokunan tıbbi cihazların sahadaki klinik mühendislik süreçlerini, donanım tasarımını ve yapay zeka tabanlı karar destek algoritmalarını bir araya getiren bir mühendis adayıyım. Erciyes Üniversitesi Biyomedikal Mühendisliği ve Kayseri Üniversitesi Mekatronik eğitimlerimi eş zamanlı sürdürerek elektromekanik sistemler ile biyosinyal işleme disiplinlerini tek çatı altında buluşturuyorum.
+                    </p>
+
+                    <!-- Akademik Durum Rozetleri -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/90 dark:bg-slatebg-900/90 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-medium shadow-xs">
+                            <span class="w-2 h-2 rounded-full bg-biocyan-500 animate-pulse"></span>
+                            <span class="font-semibold text-slate-800 dark:text-slate-100">Erciyes Üniversitesi</span>
+                            <span class="text-slate-500 dark:text-slate-400">Biyomedikal Müh. 4. Sınıf (2023 – Devam Ediyor)</span>
+                        </div>
+                        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/90 dark:bg-slatebg-900/90 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-medium shadow-xs">
+                            <span class="w-2 h-2 rounded-full bg-bioemerald-500 animate-pulse"></span>
+                            <span class="font-semibold text-slate-800 dark:text-slate-100">Kayseri Üniversitesi</span>
+                            <span class="text-slate-500 dark:text-slate-400">Mekatronik 1. Sınıf (2026 – Devam Ediyor)</span>
+                        </div>
+                    </div>
+
+                    <!-- Hızlı Yönlendirme Butonları -->
+                    <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                        <a href="#deneyimlerim" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-biocyan-600 hover:bg-biocyan-500 text-white text-sm font-semibold shadow-lg shadow-biocyan-500/25 transition">
+                            <i class="fa-solid fa-briefcase-medical"></i>
+                            <span>Çalıştığım Yerler</span>
+                        </a>
+                        <a href="#iletisim" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white/90 dark:bg-slatebg-900/90 border border-slate-200 dark:border-slate-800 hover:border-biocyan-500 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+                            <i class="fa-regular fa-paper-plane text-biocyan-500"></i>
+                            <span>İletişim</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ÖZET BÖLÜMÜ (PROFİL ÖZETİ, METRİKLER & EĞİTİM DURUMU) -->
+        <section id="ozet" class="relative z-10 py-16 bg-white/85 dark:bg-slatebg-900/75 backdrop-blur-sm border-y border-slate-200/80 dark:border-slate-800/80">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-bioemerald-500/10 text-bioemerald-600 dark:text-bioemerald-400 text-xs font-mono font-semibold uppercase tracking-wider">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Özet & Eğitim Durumu</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Kısa Profil Özeti & Akademik Durum</h2>
+                </div>
+
+                <!-- Öne Çıkan Metrikler (Dengeli 3'lü Grid) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slatebg-950/90 border border-slate-200 dark:border-slate-800">
+                        <div class="text-xs font-mono text-slate-500 dark:text-slate-400">BİYOMEDİKAL MÜH.</div>
+                        <div class="text-2xl font-extrabold text-biocyan-600 dark:text-biocyan-400 mt-1">4. Sınıf</div>
+                        <div class="text-xs text-slate-500 mt-1">Erciyes Üniversitesi (Devam Ediyor)</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slatebg-950/90 border border-slate-200 dark:border-slate-800">
+                        <div class="text-xs font-mono text-slate-500 dark:text-slate-400">MEKATRONİK</div>
+                        <div class="text-2xl font-extrabold text-bioemerald-600 dark:text-bioemerald-400 mt-1">1. Sınıf</div>
+                        <div class="text-xs text-slate-500 mt-1">Kayseri Üniversitesi (Devam Ediyor)</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slatebg-950/90 border border-slate-200 dark:border-slate-800">
+                        <div class="text-xs font-mono text-slate-500 dark:text-slate-400">AR-GE & PROJE</div>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">TÜBİTAK 2209-A</div>
+                        <div class="text-xs text-slate-500 mt-1">Birleşik Triyaj Sistemleri</div>
+                    </div>
+                </div>
+
+                <!-- Eğitim Durumu Kartları -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Erciyes Üniversitesi -->
+                    <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slatebg-950/90 border border-slate-200 dark:border-slate-800 hover:border-biocyan-500/60 transition relative overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-biocyan-600 dark:text-biocyan-400">Lisans • 4. Sınıf</span>
+                            <span class="px-3 py-1 rounded-full bg-bioemerald-500/15 text-bioemerald-600 dark:text-bioemerald-400 font-mono text-xs font-semibold flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-bioemerald-500 animate-pulse"></span>
+                                <span>2023 – Devam Ediyor</span>
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold">Erciyes Üniversitesi</h3>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300 mt-0.5">Biyomedikal Mühendisliği Bölümü</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2.5 leading-relaxed">
+                            Fizyolojik sinyal işleme (EEG, EKG, EMG), biyomedikal enstrümantasyon, tıbbi görüntüleme cihazları, biyomalzemeler ve klinik mühendislik uygulamaları.
+                        </p>
+                    </div>
+
+                    <!-- Kayseri Üniversitesi -->
+                    <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slatebg-950/90 border border-slate-200 dark:border-slate-800 hover:border-bioemerald-500/60 transition relative overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-bioemerald-600 dark:text-bioemerald-400">Önlisans • 1. Sınıf</span>
+                            <span class="px-3 py-1 rounded-full bg-bioemerald-500/15 text-bioemerald-600 dark:text-bioemerald-400 font-mono text-xs font-semibold flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-bioemerald-500 animate-pulse"></span>
+                                <span>2026 – Devam Ediyor</span>
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold">Kayseri Üniversitesi</h3>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300 mt-0.5">Mekatronik Programı</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2.5 leading-relaxed">
+                            Elektromekanik sistem tasarımı, mikrodenetleyiciler, sensör teknolojileri, endüstriyel otomasyon ve hassas mekanik kontrol sistemleri.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ÇALIŞMA ALANLARI BÖLÜMÜ -->
+        <section id="calisma-alanlari" class="relative z-10 py-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-semibold uppercase tracking-wider">
+                        <i class="fa-solid fa-microscope"></i>
+                        <span>Uzmanlık Disiplinleri</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Çalışma Alanları</h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl">
+                        Akademik araştırmalarımda ve saha stajlarımda odaklandığım dört temel mühendislik alanı.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Alan 1 -->
+                    <div class="p-6 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-biocyan-500/60 transition shadow-sm flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-biocyan-500/15 text-biocyan-600 dark:text-biocyan-400 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-wave-square"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold">Biyomedikal Sinyal İşleme (EEG, EKG, EMG)</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                                Düşük genlikli biyopotansiyellerin kazanımı, 50 Hz şebeke girişimi bastırma (Notch filtre), gürültü temizleme ve zaman-frekans domaininde öznitelik çıkarımı.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Alan 2 -->
+                    <div class="p-6 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-bioemerald-500/60 transition shadow-sm flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-bioemerald-500/15 text-bioemerald-600 dark:text-bioemerald-400 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold">Klinik Mühendislik & Kalibrasyon (IEC 62353)</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                                Ventilatör, anestezi, C-kollu röntgen ve hasta başı monitörlerinin periyodik bakımı, kalibrasyonu ve IEC 62353 standardında elektriksel güvenlik ölçümleri.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Alan 3 -->
+                    <div class="p-6 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-amber-500/60 transition shadow-sm flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold">Elektronik Devre Tasarımı & Biyosensörler</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                                MAX30102 optik nabız/SpO2 ve MLX90614 kızılötesi sıcaklık sensörleri, op-amp tabanlı analog yükselteçler, Kelvin köprüsü ve Proteus devre simülasyonu.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Alan 4 -->
+                    <div class="p-6 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 transition shadow-sm flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold">Yapay Zeka & Python Veri Analitiği</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                                Python, C++, R ve Streamlit kullanarak klinik karar destek sistemleri (NEWS2, Bulanık Mantık), makine öğrenmesi modelleri ve veri görselleştirme arayüzleri.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. DENEYİMLERİM / ÇALIŞTIĞIM YERLER (GÖRSELDEKİ DİKEY ÇİZGİLİ & NOKTALI ZAMAN ÇİZELGESİ FORMATI) -->
+        <section id="deneyimlerim" class="relative z-10 py-20 bg-white/85 dark:bg-slatebg-900/75 backdrop-blur-sm border-y border-slate-200/80 dark:border-slate-800/80">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="space-y-2 mb-12">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-mono font-semibold uppercase tracking-wider">
+                        <i class="fa-solid fa-briefcase-medical"></i>
+                        <span>Kariyer & Saha Geçmişi</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Deneyimlerim / Çalıştığım Yerler</h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm">
+                        En güncelden geçmişe doğru klinik mühendislik stajlarım ve Ar-Ge laboratuvarı çalışmalarım.
+                    </p>
+                </div>
+
+                <!-- Görseldeki Tasarıma Uygun Dikey Çizgili ve Yuvarlak Noktalı Zaman Çizelgesi -->
+                <div class="relative ml-3 sm:ml-4 border-l-2 border-slate-400/70 dark:border-slate-600 space-y-12 pb-2">
+
+                    <!-- 1. Deneyim (Aktif - En Güncel) -->
+                    <div class="relative pl-7 sm:pl-9">
+                        <!-- Sol Dikey Çizgi Üzerindeki Canlı Vurgulu Yuvarlak Nokta -->
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-bioemerald-500 dark:bg-bioemerald-400 ring-4 ring-white dark:ring-slatebg-900"></span>
+                        
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                Proje Ortak Çalışanı & Klinik Araştırma Destek — Erciyes Üniversitesi Sağlık Uygulama ve Araştırma Merkezi Müdürlüğü
+                            </h3>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-bioemerald-500/15 text-bioemerald-700 dark:text-bioemerald-300 flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-bioemerald-500 animate-pulse"></span>
+                                    <span>16 Kasım 2026 – Devam Ediyor | Kayseri</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <ul class="mt-3.5 space-y-2.5 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 list-disc pl-5 marker:text-bioemerald-500 dark:marker:text-bioemerald-400 leading-relaxed">
+                            <li>
+                                Hastane bünyesinde yürütülen klinik araştırmalara biyomedikal mühendislik, veri toplama ve teknik altyapı desteği sağlıyorum.
+                            </li>
+                            <li>
+                                Medikal gaz ve vakum hatlarının izlenmesine yönelik sensör tabanlı ölçüm ve takip sistemi projesinde proje ortak çalışanı olarak görev alıyorum.
+                            </li>
+                            <li>
+                                Sensör kalibrasyonu, sinyal okuma ve sistem entegrasyonu aşamalarında Ar-Ge ve klinik mühendislik süreçlerini yürütüyorum.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 2. Deneyim -->
+                    <div class="relative pl-7 sm:pl-9">
+                        <!-- Sol Dikey Çizgi Üzerindeki Koyu/Vurgulu Yuvarlak Nokta -->
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-800 dark:bg-biocyan-400 ring-4 ring-white dark:ring-slatebg-900"></span>
+                        
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                Klinik Mühendislik Stajyeri — Uniarch Klinik Mühendislik (Ankara Etlik Şehir Hastanesi)
+                            </h3>
+                            <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                07.2026 – 08.2026
+                            </span>
+                        </div>
+
+                        <ul class="mt-3.5 space-y-2.5 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 list-disc pl-5 marker:text-slate-500 dark:marker:text-biocyan-400 leading-relaxed">
+                            <li>
+                                Ventilatör, anestezi iş istasyonları, C-kollu röntgen cihazları, hasta başı monitörleri ve hemodiyaliz su sistemlerinin periyodik bakım ve arıza onarım süreçlerini yürüttüm.
+                            </li>
+                            <li>
+                                Tıbbi cihaz kalibrasyonu, elektriksel güvenlik testleri ve klinik mühendislik envanter yönetimi uygulamalarında aktif görev aldım.
+                            </li>
+                            <li>
+                                Hastane teknik birimleriyle koordineli çalışarak kritik yaşam destek ekipmanlarının kesintisiz ve güvenli çalışmasını sağladım.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 2. Deneyim -->
+                    <div class="relative pl-7 sm:pl-9">
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-800 dark:bg-biocyan-400 ring-4 ring-white dark:ring-slatebg-900"></span>
+                        
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                Kursiyer — Erciyes Üniversitesi Ar-Ge Dekanlığı (Kayseri)
+                            </h3>
+                            <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                2025 – 2026
+                            </span>
+                        </div>
+
+                        <ul class="mt-3.5 space-y-2.5 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 list-disc pl-5 marker:text-slate-500 dark:marker:text-biocyan-400 leading-relaxed">
+                            <li>
+                                Üniversite bünyesindeki araştırma-geliştirme projelerinde bilimsel araştırma metodolojisi ve proje yazım süreçlerine katıldım.
+                            </li>
+                            <li>
+                                TÜBİTAK 2209-A kapsamında yürütülen 'Birleşik Triyaj Sistemleri' projesinin sensör mimarisi ve karar destek algoritmaları üzerinde çalıştım.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 3. Deneyim -->
+                    <div class="relative pl-7 sm:pl-9">
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-800 dark:bg-biocyan-400 ring-4 ring-white dark:ring-slatebg-900"></span>
+                        
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                Klinik Mühendislik Stajyeri — Kayseri Şehir Hastanesi (Kayseri)
+                            </h3>
+                            <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                07.2024 – 08.2025
+                            </span>
+                        </div>
+
+                        <ul class="mt-3.5 space-y-2.5 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 list-disc pl-5 marker:text-slate-500 dark:marker:text-biocyan-400 leading-relaxed">
+                            <li>
+                                Hastane genelindeki biyomedikal cihazların arıza tespiti, koruyucu bakım ve kalibrasyon kontrollerine eşlik ettim.
+                            </li>
+                            <li>
+                                Klinik birimlerde kullanılan tıbbi cihazların teknik şartname ve envanter takip süreçlerini inceledim.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 4. Deneyim -->
+                    <div class="relative pl-7 sm:pl-9">
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-800 dark:bg-biocyan-400 ring-4 ring-white dark:ring-slatebg-900"></span>
+                        
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                Kursiyer — ERKAM (Erciyes Üniversitesi Araştırma ve Uygulama Merkezi, Kayseri)
+                            </h3>
+                            <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                2024 – 2025
+                            </span>
+                        </div>
+
+                        <ul class="mt-3.5 space-y-2.5 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 list-disc pl-5 marker:text-slate-500 dark:marker:text-biocyan-400 leading-relaxed">
+                            <li>
+                                Elektronik devre tasarımı, sinyal işleme uygulamaları ve laboratuvar ölçüm cihazları üzerine uygulamalı teknik eğitimler tamamladım.
+                            </li>
+                            <li>
+                                Python ve C++ tabanlı veri toplama ve analiz yazılımları geliştirerek donanım-yazılım entegrasyonu çalışmaları yaptım.
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. HAKKIMDA BÖLÜMÜ (DETAYLI BİYOGRAFİ, PROJELER, BECERİLER, SERTİFİKALAR & SOSYAL AKTİVİTELER) -->
+        <section id="hakkimda" class="relative z-10 py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+                
+                <!-- 5A. Detaylı Biyografi -->
+                <div class="space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 text-xs font-mono font-semibold uppercase tracking-wider">
+                        <i class="fa-solid fa-user-doctor"></i>
+                        <span>Hakkımda</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Detaylı Biyografi & Mühendislik Yaklaşımım</h2>
+                    <div class="p-6 sm:p-8 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 space-y-4 text-slate-700 dark:text-slate-300 text-base leading-relaxed">
+                        <p>
+                            Erciyes Üniversitesi Biyomedikal Mühendisliği 4. sınıf öğrencisi olarak; biyomedikal sinyal işleme (EEG, EKG, EMG), elektronik devre tasarımı ve biyosensörler alanlarındaki teorik ve pratik altyapımı, Python ve yapay zeka destekli yazılım projeleriyle harmanlıyorum. Aynı zamanda Kayseri Üniversitesi Mekatronik bölümünde sürdürdüğüm eğitimle mekanik ve otomasyon disiplinlerinde de yetkinlik kazanıyorum.
+                        </p>
+                        <p>
+                            TÜBİTAK 2209-A kapsamında yürüttüğüm <strong class="text-biocyan-600 dark:text-biocyan-400 font-semibold">'Birleşik Triyaj Sistemleri'</strong> projesiyle edindiğim multidisipliner bakış açısı sayesinde, sağlık teknolojilerinde yenilikçi çözümler üretiyorum. Amacım, klinik mühendislik ve Ar-Ge süreçlerini birleştirerek hem insan sağlığına değer katan hem de mühendislik dünyasında fark yaratan projelere imza atmak.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-2 pt-2">
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400 mr-1">Hobiler:</span>
+                            <span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-medium"><i class="fa-solid fa-dumbbell text-biocyan-500 mr-1.5"></i>Spor Yapmak</span>
+                            <span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-medium"><i class="fa-solid fa-book-open text-bioemerald-500 mr-1.5"></i>Kitap Okumak</span>
+                            <span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-medium"><i class="fa-solid fa-guitar text-amber-500 mr-1.5"></i>Müzik Çalmak</span>
+                            <span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-medium"><i class="fa-solid fa-palette text-rose-500 mr-1.5"></i>Sanatla İlgilenmek</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5B. Projeler (Filtrelenebilir) -->
+                <div class="space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold">Mühendislik & Ar-Ge Projelerim</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Donanım, biyosinyal işleme, elektriksel güvenlik ve yapay zeka projeleri.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2" id="project-filters">
+                            <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-biocyan-600 text-white transition">Tümü (4)</button>
+                            <button data-filter="hardware" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200/80 dark:bg-slatebg-900 text-slate-700 dark:text-slate-300 transition">Donanım & Sensör</button>
+                            <button data-filter="signal" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200/80 dark:bg-slatebg-900 text-slate-700 dark:text-slate-300 transition">Biyosinyal & Güvenlik</button>
+                            <button data-filter="ai" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200/80 dark:bg-slatebg-900 text-slate-700 dark:text-slate-300 transition">Yapay Zeka</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="projects-grid">
+                        <!-- Proje 1 -->
+                        <article data-category="hardware ai" class="project-card rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-biocyan-500/70 p-6 transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-4">
+                                    <span class="w-10 h-10 rounded-xl bg-biocyan-500/15 text-biocyan-600 dark:text-biocyan-400 flex items-center justify-center text-lg"><i class="fa-solid fa-heart-circle-bolt"></i></span>
+                                    <span class="px-2.5 py-1 rounded-full bg-bioemerald-500/15 text-bioemerald-700 dark:text-bioemerald-300 font-mono text-[11px] font-bold">TÜBİTAK 2209-A</span>
+                                </div>
+                                <h4 class="text-lg font-bold">Birleşik Triyaj Sistemleri</h4>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                                    MAX30102 ile nabız/SpO2, MLX90614 ile temassız sıcaklık ölçümü yapan; ham PPG sinyallerini filtreleyip NEWS2 klinik skorlaması ve bulanık mantık algoritmasıyla hasta önceliği belirleyen akıllı triyaj prototipi.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">MAX30102 & MLX90614</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">PPG Filtreleme</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">NEWS2 & Fuzzy Logic</span>
+                            </div>
+                        </article>
+
+                        <!-- Proje 2 -->
+                        <article data-category="hardware signal" class="project-card rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-biocyan-500/70 p-6 transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-4">
+                                    <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg"><i class="fa-solid fa-bolt-lightning"></i></span>
+                                    <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono text-[11px] font-semibold">IEC 62353</span>
+                                </div>
+                                <h4 class="text-lg font-bold">IEC 62353 Koruyucu Toprak Direnci Ölçüm Cihazı</h4>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                                    Tıbbi cihazların periyodik elektriksel güvenlik testlerinde prob kablo direncini elimine eden 4 telli Kelvin köprüsü ve hassas op-amp yükselteç katı ile miliohm seviyesinde ölçüm yapan test cihazı prototipi.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">4-Telli Kelvin Köprüsü</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">Op-Amp Tasarımı</span>
+                            </div>
+                        </article>
+
+                        <!-- Proje 3 -->
+                        <article data-category="signal hardware" class="project-card rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-biocyan-500/70 p-6 transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-4">
+                                    <span class="w-10 h-10 rounded-xl bg-biocyan-500/15 text-biocyan-600 dark:text-biocyan-400 flex items-center justify-center text-lg"><i class="fa-solid fa-wave-square"></i></span>
+                                    <span class="px-2.5 py-1 rounded-full bg-biocyan-500/15 text-biocyan-700 dark:text-biocyan-300 font-mono text-[11px] font-semibold">BİYOSİNYAL</span>
+                                </div>
+                                <h4 class="text-lg font-bold">50 Hz Notch Filtre & Biyosinyal İşleme (EEG, EKG, EMG)</h4>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                                    LM741/uA741 işlemsel yükselteçleriyle Proteus ortamında tasarlanan aktif Twin-T 50 Hz Notch filtre devresiyle şebeke parazitlerini bastırarak temiz EEG, EKG ve EMG analizi sağlayan sistem.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">LM741 / uA741</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">Proteus Simülasyon</span>
+                            </div>
+                        </article>
+
+                        <!-- Proje 4 -->
+                        <article data-category="ai" class="project-card rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-biocyan-500/70 p-6 transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-4">
+                                    <span class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg"><i class="fa-solid fa-robot"></i></span>
+                                    <span class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-mono text-[11px] font-semibold">YAPAY ZEKA 3.1</span>
+                                </div>
+                                <h4 class="text-lg font-bold">Borsa AI Terminal / Görsel ve Analitik Yapay Zeka Motoru 3.1</h4>
+                                <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                                    Python ve Streamlit üzerinde geliştirilen; finansal ve deneysel zaman serisi verilerinden çok boyutlu öznitelik çıkarımı yapıp görsel analitik ve makine öğrenmesi modelleriyle tahminleme sunan karar destek platformu.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">Python & Streamlit</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slatebg-950 text-[11px] font-mono">Görsel & Analitik AI</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- 5C. Teknik Beceriler & Yetkinlikler -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-6 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-code text-biocyan-500"></i> Yazılım & Yapay Zeka Becerileri</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">Python</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">C++</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">R</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">Streamlit</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">Makine Öğrenmesi</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">ChatGPT & Gemini</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">MS Office</span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-screwdriver-wrench text-bioemerald-500"></i> Donanım, Simülasyon & Saha</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">Proteus</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">AutoCAD</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">Logisim</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">Elektrik-Elektronik Malzeme Tamiri</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">Klinik Kalibrasyon</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">İngilizce (A2)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5D. Sertifikalar & Sosyal Aktiviteler -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Sertifikalar -->
+                    <div class="p-6 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-certificate text-amber-500"></i> Sertifikalar</h3>
+                        <ul class="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+                            <li class="p-3 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200/80 dark:border-slate-800">
+                                <strong class="block">16 Saatlik Çalışanların İş Sağlığı ve Güvenliği Sertifikası</strong>
+                                <span class="text-xs text-slate-500">Çok Tehlikeli Sınıfta Yer Alan İş Yerleri</span>
+                            </li>
+                            <li class="p-3 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200/80 dark:border-slate-800">
+                                <strong class="block">BADİ Yapay Zeka Girişimciliği Sertifikası</strong>
+                                <span class="text-xs text-slate-500">Yapay zeka ürünleştirme ve teknoloji girişimciliği</span>
+                            </li>
+                            <li class="p-3 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200/80 dark:border-slate-800">
+                                <strong class="block">ERÜ Genç Yeşilay Kulübü Sağlık Semineri Sertifikası</strong>
+                                <span class="text-xs text-slate-500">Sigara ve alkolün organlar üzerindeki zararlı etkileri</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Kulüp & Sosyal Sorumluluk -->
+                    <div class="p-6 rounded-3xl bg-white/90 dark:bg-slatebg-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-hands-holding-heart text-rose-500"></i> Kulüp & Gönüllülük Çalışmaları</h3>
+                        <ul class="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+                            <li class="p-3 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200/80 dark:border-slate-800">
+                                <strong class="block">Girişimcilik ve Savunma Sanayi Kulübü (GİSAT) — Kurucu Üye</strong>
+                                <span class="text-xs text-slate-500">Erciyes Üniversitesi bünyesinde yenilikçi proje ve fikirlere öncülük</span>
+                            </li>
+                            <li class="p-3 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200/80 dark:border-slate-800">
+                                <strong class="block">ERÜ Genç Kızılay & Dağcılık Kulübü</strong>
+                                <span class="text-xs text-slate-500">Yamula Barajı ağaç dikme asil görevlisi; halattan sedye yapımı ve 10 düğüm tekniği eğitimi</span>
+                            </li>
+                            <li class="p-3 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200/80 dark:border-slate-800">
+                                <strong class="block">LÖSEV, AFAD & TOG Gönüllülük Faaliyetleri</strong>
+                                <span class="text-xs text-slate-500">Toplumsal dayanışma, afet bilinci ve sosyal sorumluluk çalışmaları</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 6. İLETİŞİM BÖLÜMÜ (REFERANSLAR OLMADAN) -->
+        <section id="iletisim" class="relative z-10 py-20 bg-white/85 dark:bg-slatebg-900/75 backdrop-blur-sm border-t border-slate-200/80 dark:border-slate-800/80">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                    
+                    <!-- Sol: Doğrudan İletişim Kartları -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="space-y-2">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-biocyan-500/10 text-biocyan-600 dark:text-biocyan-400 text-xs font-mono font-semibold uppercase tracking-wider">
+                                <i class="fa-solid fa-address-card"></i>
+                                <span>İletişim</span>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Bana Ulaşın</h2>
+                            <p class="text-slate-600 dark:text-slate-400 text-sm">
+                                Klinik mühendislik pozisyonları, Ar-Ge projeleri veya biyomedikal yazılım iş birlikleri için doğrudan iletişime geçebilirsiniz.
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <!-- E-posta -->
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl bg-biocyan-500/15 text-biocyan-600 dark:text-biocyan-400 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-envelope"></i>
+                                    </div>
+                                    <div class="truncate">
+                                        <div class="text-xs text-slate-500">E-posta</div>
+                                        <div class="text-sm font-semibold truncate">yunusemrekaraoglan286@gmail.com</div>
+                                    </div>
+                                </div>
+                                <button onclick="copyToClipboard('yunusemrekaraoglan286@gmail.com', 'E-posta panoya kopyalandı!')" class="px-3 py-2 rounded-xl bg-white dark:bg-slatebg-900 border border-slate-200 dark:border-slate-800 hover:border-biocyan-500 text-xs font-semibold transition shrink-0">
+                                    Kopyala
+                                </button>
+                            </div>
+
+                            <!-- Telefon -->
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-bioemerald-500/15 text-bioemerald-600 dark:text-bioemerald-400 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-phone"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-slate-500">Telefon</div>
+                                        <div class="text-sm font-mono font-semibold">+90 542 844 66 46</div>
+                                    </div>
+                                </div>
+                                <button onclick="copyToClipboard('+90 542 844 66 46', 'Telefon numarası kopyalandı!')" class="px-3 py-2 rounded-xl bg-white dark:bg-slatebg-900 border border-slate-200 dark:border-slate-800 hover:border-bioemerald-500 text-xs font-semibold transition shrink-0">
+                                    Kopyala
+                                </button>
+                            </div>
+
+                            <!-- Konum -->
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-500">Konum</div>
+                                    <div class="text-sm font-semibold">Kayseri / Türkiye</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sağ: Doğrudan Mesaj Formu -->
+                    <div class="lg:col-span-7">
+                        <form id="contact-form" class="p-6 sm:p-8 rounded-3xl bg-slate-50 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-800 space-y-5">
+                            <h3 class="text-xl font-bold">Doğrudan Mesaj Gönder</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="sender-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Adınız Soyadınız</label>
+                                    <input type="text" id="sender-name" required placeholder="Adınız Soyadınız" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slatebg-900 border border-slate-200 dark:border-slate-800 focus:border-biocyan-500 focus:outline-none text-sm transition">
+                                </div>
+                                <div>
+                                    <label for="sender-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">E-posta Adresiniz</label>
+                                    <input type="email" id="sender-email" required placeholder="ornek@kurum.com" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slatebg-900 border border-slate-200 dark:border-slate-800 focus:border-biocyan-500 focus:outline-none text-sm transition">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="message-subject" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Konu</label>
+                                <select id="message-subject" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slatebg-900 border border-slate-200 dark:border-slate-800 focus:border-biocyan-500 focus:outline-none text-sm transition">
+                                    <option value="Klinik Mühendislik / İş Fırsatı">Klinik Mühendislik / İş Fırsatı</option>
+                                    <option value="Ar-Ge & TÜBİTAK Proje İş Birliği">Ar-Ge & TÜBİTAK Proje İş Birliği</option>
+                                    <option value="Biyomedikal Yazılım & Yapay Zeka">Biyomedikal Yazılım & Yapay Zeka</option>
+                                    <option value="Diğer">Diğer</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="message-body" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Mesajınız</label>
+                                <textarea id="message-body" rows="4" required placeholder="Merhaba Yunus Emre..." class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slatebg-900 border border-slate-200 dark:border-slate-800 focus:border-biocyan-500 focus:outline-none text-sm transition resize-none"></textarea>
+                            </div>
+
+                            <button type="submit" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-biocyan-600 to-bioemerald-600 hover:from-biocyan-500 hover:to-bioemerald-500 text-white font-semibold text-sm shadow-lg shadow-biocyan-500/20 transition">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>E-posta İle Gönder</span>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ALT BİLGİ (FOOTER) -->
+        <footer class="relative z-10 border-t border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slatebg-950/90 backdrop-blur-sm py-6">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-heart-pulse text-biocyan-500"></i>
+                    <span class="text-sm font-semibold">Yunus Emre Karaoğlan</span>
+                    <span class="text-xs text-slate-500">| Biyomedikal Mühendisi & Mekatronik</span>
+                </div>
+                <p class="text-xs text-slate-500">
+                    © 2026 Yunus Emre Karaoğlan • Kayseri / Türkiye
+                </p>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- İNTERAKTİF JAVASCRIPT KODLARI -->
+    <script>
+        // 1. Bildirim (Toast) Gösterme Fonksiyonu
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const icon = type === 'success' ? 'fa-circle-check text-bioemerald-400' : 'fa-circle-info text-biocyan-400';
+            
+            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-xl text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // 2. Panoya Kopyalama Fonksiyonu
+        function copyToClipboard(text, successMsg) {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Kopyalama sırasında bir hata oluştu.', 'info');
+            }
+        }
+
+        // 3. Yandan Açılan Menü (Sidebar Navigation Drawer) Kontrolü
+        let desktopSidebarOpen = true;
+        const sidebarDrawer = document.getElementById('sidebar-drawer');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        const mainContent = document.getElementById('main-content');
+        const topHeader = document.querySelector('header');
+
+        function toggleSidebar(forceState) {
+            const isDesktop = window.innerWidth >= 1024;
+            if (isDesktop) {
+                desktopSidebarOpen = typeof forceState === 'boolean' ? forceState : !desktopSidebarOpen;
+                if (desktopSidebarOpen) {
+                    sidebarDrawer.classList.remove('lg:-translate-x-full');
+                    sidebarDrawer.classList.add('lg:translate-x-0');
+                    mainContent.classList.add('lg:pl-72');
+                    topHeader.classList.add('lg:left-72');
+                } else {
+                    sidebarDrawer.classList.remove('lg:translate-x-0');
+                    sidebarDrawer.classList.add('lg:-translate-x-full');
+                    mainContent.classList.remove('lg:pl-72');
+                    topHeader.classList.remove('lg:left-72');
+                }
+            } else {
+                const isOpen = !sidebarDrawer.classList.contains('-translate-x-full');
+                const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+                if (nextState) {
+                    sidebarDrawer.classList.remove('-translate-x-full');
+                    sidebarBackdrop.classList.remove('hidden');
+                } else {
+                    sidebarDrawer.classList.add('-translate-x-full');
+                    sidebarBackdrop.classList.add('hidden');
+                }
+            }
+        }
+
+        function handleNavClick() {
+            if (window.innerWidth < 1024) {
+                toggleSidebar(false);
+            }
+        }
+
+        // Aktif Bölüm Vurgulama (Scroll Spy)
+        const sections = document.querySelectorAll('section[id]');
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+        function updateActiveNav() {
+            let currentId = 'ben-kimim';
+            const scrollPos = window.scrollY + 180;
+
+            sections.forEach(sec => {
+                if (scrollPos >= sec.offsetTop) {
+                    currentId = sec.getAttribute('id');
+                }
+            });
+
+            sidebarLinks.forEach(link => {
+                const target = link.getAttribute('data-nav');
+                if (target === currentId) {
+                    link.classList.add('bg-biocyan-500/15', 'text-biocyan-700', 'dark:text-biocyan-300', 'font-semibold');
+                    link.classList.remove('text-slate-600', 'dark:text-slate-300');
+                } else {
+                    link.classList.remove('bg-biocyan-500/15', 'text-biocyan-700', 'dark:text-biocyan-300', 'font-semibold');
+                    link.classList.add('text-slate-600', 'dark:text-slate-300');
+                }
+            });
+        }
+        window.addEventListener('scroll', updateActiveNav);
+
+        // 4. Koyu / Açık Tema Geçişi
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            const isDark = htmlElement.classList.contains('dark');
+            showToast(isDark ? 'Klinik Koyu Tema aktif edildi.' : 'Aydınlık Tema aktif edildi.', 'info');
+        });
+
+        // 5. Proje Filtreleme Sistemi
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const projectCards = document.querySelectorAll('.project-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-biocyan-600', 'text-white');
+                    b.classList.add('bg-slate-200/80', 'dark:bg-slatebg-900', 'text-slate-700', 'dark:text-slate-300');
+                });
+                btn.classList.remove('bg-slate-200/80', 'dark:bg-slatebg-900', 'text-slate-700', 'dark:text-slate-300');
+                btn.classList.add('bg-biocyan-600', 'text-white');
+
+                const filter = btn.getAttribute('data-filter');
+                projectCards.forEach(card => {
+                    const categories = card.getAttribute('data-category').split(' ');
+                    card.style.display = (filter === 'all' || categories.includes(filter)) ? 'flex' : 'none';
+                });
+            });
+        });
+
+        // 6. İletişim Formu
+        const contactForm = document.getElementById('contact-form');
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('sender-name').value.trim();
+            const email = document.getElementById('sender-email').value.trim();
+            const subject = document.getElementById('message-subject').value;
+            const body = document.getElementById('message-body').value.trim();
+
+            const mailBody = `Gönderen: ${name} (${email})%0D%0A%0D%0A${encodeURIComponent(body)}`;
+            const mailtoUrl = `mailto:yunusemrekaraoglan286@gmail.com?subject=${encodeURIComponent(subject)}&body=${mailBody}`;
+            
+            showToast('E-posta istemciniz açılıyor...');
+            window.location.href = mailtoUrl;
+        });
+
+        // 7. Tüm Web Sitesi Arka Planında Yukarıdan Aşağıya Akan Küçük Biyomedikal Sinyaller (EKG, EEG, PPG)
+        window.onload = function () {
+            updateActiveNav();
+
+            const bgCanvas = document.getElementById('bgVerticalSignalsCanvas');
+            const bgCtx = bgCanvas.getContext('2d');
+            let bgOffset = 0;
+
+            function resizeBgCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                bgCanvas.width = window.innerWidth * dpr;
+                bgCanvas.height = window.innerHeight * dpr;
+                bgCtx.setTransform(1, 0, 0, 1, 0, 0);
+                bgCtx.scale(dpr, dpr);
+            }
+
+            resizeBgCanvas();
+            window.addEventListener('resize', resizeBgCanvas);
+
+            function getVerticalSignalSample(type, u) {
+                const cycle = ((u % 1) + 1) % 1;
+                if (type === 'ECG') {
+                    let v = 0;
+                    v += 0.14 * Math.exp(-Math.pow((cycle - 0.16) / 0.032, 2));
+                    v -= 0.16 * Math.exp(-Math.pow((cycle - 0.28) / 0.012, 2));
+                    v += 1.00 * Math.exp(-Math.pow((cycle - 0.31) / 0.014, 2));
+                    v -= 0.26 * Math.exp(-Math.pow((cycle - 0.34) / 0.014, 2));
+                    v += 0.26 * Math.exp(-Math.pow((cycle - 0.56) / 0.055, 2));
+                    return v;
+                } else if (type === 'EEG') {
+                    return 0.34 * Math.sin(u * Math.PI * 10) +
+                           0.20 * Math.sin(u * Math.PI * 23 + 1.2) +
+                           0.14 * Math.cos(u * Math.PI * 37);
+                } else {
+                    let v = 0.80 * Math.exp(-Math.pow((cycle - 0.25) / 0.075, 2));
+                    v += 0.35 * Math.exp(-Math.pow((cycle - 0.44) / 0.095, 2));
+                    return v - 0.22;
+                }
+            }
+
+            function renderVerticalBackgroundSignals() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                const isDark = document.documentElement.classList.contains('dark');
+
+                bgCtx.clearRect(0, 0, w, h);
+
+                const channels = w < 768
+                    ? [
+                        { xRatio: 0.14, type: 'ECG', amp: 13, freq: 0.0085, speed: 1.0 },
+                        { xRatio: 0.50, type: 'EEG', amp: 11, freq: 0.0065, speed: 0.85 },
+                        { xRatio: 0.86, type: 'PPG', amp: 12, freq: 0.0080, speed: 1.1 }
+                      ]
+                    : [
+                        { xRatio: 0.12, type: 'ECG', amp: 15, freq: 0.0082, speed: 1.05 },
+                        { xRatio: 0.28, type: 'EEG', amp: 12, freq: 0.0062, speed: 0.85 },
+                        { xRatio: 0.44, type: 'PPG', amp: 14, freq: 0.0078, speed: 0.95 },
+                        { xRatio: 0.60, type: 'ECG', amp: 15, freq: 0.0082, speed: 1.15 },
+                        { xRatio: 0.76, type: 'EEG', amp: 12, freq: 0.0062, speed: 0.90 },
+                        { xRatio: 0.91, type: 'PPG', amp: 14, freq: 0.0078, speed: 1.00 }
+                      ];
+
+                channels.forEach((ch) => {
+                    const baseX = w * ch.xRatio;
+
+                    bgCtx.beginPath();
+                    bgCtx.strokeStyle = isDark ? 'rgba(34, 211, 238, 0.03)' : 'rgba(8, 145, 178, 0.04)';
+                    bgCtx.lineWidth = 1;
+                    bgCtx.moveTo(baseX, 0);
+                    bgCtx.lineTo(baseX, h);
+                    bgCtx.stroke();
+
+                    let strokeColor;
+                    if (ch.type === 'ECG') {
+                        strokeColor = isDark ? 'rgba(34, 211, 238, 0.14)' : 'rgba(8, 145, 178, 0.12)';
+                    } else if (ch.type === 'PPG') {
+                        strokeColor = isDark ? 'rgba(52, 211, 153, 0.14)' : 'rgba(5, 150, 105, 0.12)';
+                    } else {
+                        strokeColor = isDark ? 'rgba(99, 102, 241, 0.13)' : 'rgba(79, 70, 229, 0.10)';
+                    }
+
+                    bgCtx.beginPath();
+                    bgCtx.strokeStyle = strokeColor;
+                    bgCtx.lineWidth = 1.35;
+                    bgCtx.lineJoin = 'round';
+
+                    for (let y = 0; y <= h; y += 2.5) {
+                        const u = (y - bgOffset * ch.speed) * ch.freq;
+                        const x = baseX + getVerticalSignalSample(ch.type, u) * ch.amp;
+                        if (y === 0) {
+                            bgCtx.moveTo(x, y);
+                        } else {
+                            bgCtx.lineTo(x, y);
+                        }
+                    }
+                    bgCtx.stroke();
+                });
+
+                bgOffset += 1.25;
+                requestAnimationFrame(renderVerticalBackgroundSignals);
+            }
+
+            renderVerticalBackgroundSignals();
+        };
+    </script>
+</body>
+</html>
